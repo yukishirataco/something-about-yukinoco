@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>樱田雪野 - 人物展示</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: #DBC8B6; /* PANTONE PMS 482C 淡粉色 */
+            color: #000;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* 布局样式 */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* 左侧边栏样式 */
+        .sidebar {
+            width: 22%;
+            min-width: 220px;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 12px 10px;
+            position: fixed;
+            height: auto;
+            max-height: 95vh;
+            top: 50%;
+            left: 10%;
+            transform: translateY(-50%);
+            overflow-y: auto;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(211, 46, 94, 0.2);
+            z-index: 10;
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        /* 右侧内容区样式 */
+        .content {
+            width: 100%;
+            margin-left: 0;
+            padding: 20px;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* 标题样式 */
+        h1, h2, h3 {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: #D32E5E;
+            margin-bottom: 8px;
+        }
+        
+        h1 {
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            font-size: 0.95rem;
+            margin-top: 8px;
+            margin-bottom: 6px;
+            padding-bottom: 3px;
+            border-bottom: 1px solid #D32E5E;
+        }
+        
+        /* 振假名样式 */
+        .furigana {
+            display: inline-block;
+            position: relative;
+            margin: 0 2px;
+        }
+        
+        .furigana-text {
+            display: block;
+            font-size: 0.55rem;
+            color: #D32E5E;
+            text-align: center;
+            line-height: 1;
+            margin-bottom: 1px;
+        }
+        
+        .furigana-base {
+            display: block;
+            line-height: 1.4;
+        }
+        .info-table {
+            width: 100%;
+            margin-bottom: 8px;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+        
+        .info-table td {
+            padding: 3px 2px;
+            border-bottom: 1px dashed #D32E5E;
+        }
+        
+        .info-table td:first-child {
+            font-weight: bold;
+            width: 30%;
+        }
+        
+        /* 规约样式 */
+        .rules {
+            margin-top: 8px;
+        }
+        
+        .rules h2 {
+            font-weight: bold;
+            text-align: left;
+        }
+        
+        .rules ul {
+            padding-left: 12px;
+            margin-top: 4px;
+            font-size: 0.7rem;
+        }
+        
+        .rules li {
+            margin-bottom: 3px;
+        }
+        
+        /* 社交媒体图标样式 */
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #D32E5E;
+        }
+        
+        .social-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(211, 46, 94, 0.2);
+        }
+        
+        .social-icon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(211, 46, 94, 0.3);
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .social-icon svg {
+            width: 12px;
+            height: 12px;
+            transition: fill 0.3s ease;
+        }
+        
+        .social-icon:hover svg {
+            fill: #D32E5E;
+        }
+        
+        /* 语言切换按钮样式 */
+        .language-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #D32E5E;
+        }
+        
+        .lang-btn {
+            padding: 4px 8px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(211, 46, 94, 0.3);
+            border-radius: 10px;
+            font-size: 0.65rem;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: "黑体", "Microsoft YaHei", sans-serif;
+        }
+        
+        .lang-btn:hover {
+            background-color: rgba(211, 46, 94, 0.1);
+            border-color: #D32E5E;
+            transform: translateY(-1px);
+        }
+        
+        .lang-btn.active {
+            background-color: #D32E5E;
+            color: white;
+            border-color: #D32E5E;
+        }
+        
+        /* 图片样式 */
+        .image-container {
+            width: 80%;
+            max-width: 800px;
+            margin: 0 auto 15px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        
+        .image-container:hover {
+            transform: scale(1.02);
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(211, 46, 94, 0.2);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .image-container:hover img {
+            box-shadow: 0 12px 30px rgba(211, 46, 94, 0.3);
+        }
+        
+        .image-title {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 1rem;
+            color: white;
+            font-weight: bold;
+            background-color: rgba(211, 46, 94, 0.8);
+            padding: 8px 0;
+            border-radius: 0 0 15px 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            transform: translateY(10px);
+        }
+        
+        .image-container:hover .image-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 高亮效果样式 */
+        .highlighted {
+            position: relative;
+        }
+        
+        .highlighted::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border: 2px solid #D32E5E;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(211, 46, 94, 0.5);
+            animation: pulse 1.5s infinite;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* 图片查看器样式 */
+        .image-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .image-viewer.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .viewer-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+        
+        .viewer-content img {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 5px;
+        }
+        
+        .viewer-title {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: transform 0.3s ease;
+        }
+        
+        .close-button:hover {
+            transform: scale(1.2);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 90%;
+                position: relative;
+                height: auto;
+                min-width: auto;
+                overflow: visible;
+                top: auto;
+                left: auto;
+                transform: none;
+                margin: 20px auto;
+            }
+            
+            .content {
+                width: 100%;
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .image-container {
+                width: 100%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧边栏 -->
+        <div class="sidebar">
+            <h1 data-i18n="title">樱田雪野</h1>
+            
+            <h2 data-i18n="reference-title">参考资料</h2>
+            <table class="info-table">
+                <tr>
+                    <td data-i18n="name-label">姓名</td>
+                    <td data-i18n="name-value">
+                        <span class="furigana">
+                            <span class="furigana-text">さくらだ</span>
+                            <span class="furigana-base">樱田</span>
+                        </span>
+                        <span class="furigana">
+                            <span class="furigana-text">ゆきの</span>
+                            <span class="furigana-base">雪野</span>
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td data-i18n="age-label">年龄</td>
+                    <td data-i18n="age-value">14岁</td>
+                </tr>
+                <tr>
+                    <td data-i18n="height-label">身高</td>
+                    <td data-i18n="height-value">146cm</td>
+                </tr>
+                <tr>
+                    <td data-i18n="hair-color-label">发色</td>
+                    <td data-i18n="hair-color-value">淡粉色</td>
+                </tr>
+                <tr>
+                    <td data-i18n="race-label">种族</td>
+                    <td data-i18n="race-value">混血亚人<br>（猫娘和人类的后代）</td>
+                </tr>
+            </table>
+            
+            <div class="rules">
+                <h2 data-i18n="rules-title">创作规约</h2>
+                <ul>
+                    <li data-i18n="rule-1">未经允许，严禁将本角色稿件用于任何形式的AI生图模型训练、推理；</li>
+                    <li data-i18n="rule-2">未经允许，严禁将本角色的任何内容用于任何形式（包含实体商品和虚拟商品）的盈利行为；</li>
+                    <li data-i18n="rule-3">禁止将本角色的形象用于创作带有以下内容的作品：R-18G（猎奇）、凌虐、欠损、BBC、NTR和过于激进的排泄物相关描写。</li>
+                </ul>
+            </div>
+            
+            <!-- 语言切换按钮 -->
+            <div class="language-switcher">
+                <button class="lang-btn active" data-lang="zh">中文</button>
+                <button class="lang-btn" data-lang="ja">日本語</button>
+                <button class="lang-btn" data-lang="en">English</button>
+            </div>
+            
+            <!-- 社交媒体图标 -->
+            <div class="social-icons">
+                <a href="#" class="social-icon" title="X (Twitter)">
+                    <svg viewBox="0 0 24 24" fill="#333333">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                </a>
+                <a href="#" class="social-icon" title="Bilibili">
+                    <svg viewBox="0 0 24 24" fill="#333333">
+                        <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96v-1.173c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96v-1.173c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373z"/>
+                    </svg>
+                </a>
+                <a href="#" class="social-icon" title="GitHub">
+                    <svg viewBox="0 0 24 24" fill="#333333">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                </a>
+                <a href="#" class="social-icon" title="Pixiv">
+                    <svg viewBox="0 0 24 24" fill="#333333">
+                        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+        
+        <!-- 右侧内容区 -->
+        <div class="content">
+            <div class="image-container" id="normal" data-title="[樱田雪野]的原始设定">
+                <img src="normal.png" alt="樱田雪野的原始设定">
+                <div class="image-title" data-i18n="image0-title">[樱田雪野]的原始设定</div>
+            </div>
+            
+            <div class="image-container" id="serafuku-cat" data-title="[樱田雪野]的猫耳制服设定">
+                <img src="serafuku-cat.png" alt="樱田雪野的猫耳制服设定">
+                <div class="image-title" data-i18n="image1-title">[樱田雪野]的猫耳制服设定</div>
+            </div>
+            
+            <div class="image-container" id="spring-fold" data-title="[樱田雪野]的春装设定">
+                <img src="spring-fold.png" alt="樱田雪野的春装设定">
+                <div class="image-title" data-i18n="image2-title">[樱田雪野]的春装设定</div>
+            </div>
+            
+            <div class="image-container" id="autumn-cat" data-title="[樱田雪野]的秋装设定">
+                <img src="autumn-cat.png" alt="樱田雪野的秋装设定">
+                <div class="image-title" data-i18n="image3-title">[樱田雪野]的秋装设定</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图片查看器 -->
+    <div class="image-viewer" id="imageViewer">
+        <div class="viewer-content">
+            <div class="viewer-title" id="viewerTitle"></div>
+            <button class="close-button" id="closeButton">×</button>
+            <img id="viewerImage" src="" alt="">
+        </div>
+    </div>
+    
+    <script>
+        // 获取DOM元素
+        const imageContainers = document.querySelectorAll('.image-container');
+        const imageViewer = document.getElementById('imageViewer');
+        const viewerImage = document.getElementById('viewerImage');
+        const viewerTitle = document.getElementById('viewerTitle');
+        const closeButton = document.getElementById('closeButton');
+        
+        // 多语言支持
+        const translations = {
+            zh: {
+                "title": "樱田雪野",
+                "reference-title": "参考资料",
+                "name-label": "姓名",
+                "name-value": `<span class="furigana">
+                                    <span class="furigana-text">さくらだ</span>
+                                    <span class="furigana-base">樱田</span>
+                            </span>
+                            <span class="furigana">
+                                <span class="furigana-text">ゆきの</span>
+                                <span class="furigana-base">雪野</span>
+                            </span>`,
+                "age-label": "年龄",
+                "age-value": "14岁",
+                "height-label": "身高",
+                "height-value": "146cm",
+                "hair-color-label": "发色",
+                "hair-color-value": "淡粉色",
+                "race-label": "种族",
+                "race-value": "混血亚人<br>（猫娘和人类的后代）",
+                "rules-title": "创作规约",
+                "rule-1": "未经允许，严禁将本角色稿件用于任何形式的AI生图模型训练、推理；",
+                "rule-2": "未经允许，严禁将本角色的任何内容用于任何形式（包含实体商品和虚拟商品）的盈利行为；",
+                "rule-3": "禁止将本角色的形象用于创作带有以下内容的作品：R-18G（猎奇）、凌虐、欠损、BBC、NTR和过于激进的排泄物相关描写。",
+                "image0-title": "[樱田雪野]的原始设定",
+                "image1-title": "[樱田雪野]的猫耳制服设定",
+                "image2-title": "[樱田雪野]的春装设定",
+                "image3-title": "[樱田雪野]的秋装设定",
+                "image3-title": "[樱田雪野]的秋装设定"
+            },
+            ja: {
+                "title": "桜田ユキノ",
+                "reference-title": "参考資料",
+                "name-label": "名前",
+                "name-value": `<span class="furigana">
+                                <span class="furigana-text">さくらだ</span>
+                                <span class="furigana-base">桜田</span>
+                            </span>
+                            <span class="furigana">
+                                <span class="furigana-base">ユキノ</span>
+                            </span>`,
+                "age-label": "年齢",
+                "age-value": "14歳",
+                "height-label": "身長",
+                "height-value": "146cm",
+                "hair-color-label": "髪の色",
+                "hair-color-value": "淡いピンク",
+                "race-label": "種族",
+                "race-value": "混血の亜人<br>（猫娘と人間のハーフ）",
+                "rules-title": "創作規約",
+                "rule-1": "許可なく、本キャラクターの原稿をAI画像生成モデルのトレーニングや推論に使用することを厳禁します。",
+                "rule-2": "許可なく、本キャラクターのコンテンツを（実体商品と仮想商品を含む）いかなる商業利用も厳禁します。",
+                "rule-3": "本キャラクターのイメージを使用して、R-18G（グロ）、凌辱、損傷、BBC、NTRおよび過激な排泄物関連の描写を含む作品の創作を禁止します。",
+                "image0-title": "[桜田雪乃]の原始設定",
+                "image1-title": "[桜田雪乃]の猫耳制服設定",
+                "image2-title": "[桜田雪乃]の春服設定",
+                "image3-title": "[桜田雪乃]の秋服設定",
+                "image3-title": "[桜田雪乃]の秋服設定",
+            },
+            en: {
+                "title": "Sakurada Yukino",
+                "reference-title": "Reference Materials",
+                "name-label": "Name",
+                "name-value": "Sakurada Yukino",
+                "age-label": "Age",
+                "age-value": "14 years old",
+                "height-label": "Height",
+                "height-value": "146cm",
+                "hair-color-label": "Hair Color",
+                "hair-color-value": "Light Pink",
+                "race-label": "Race",
+                "race-value": "Mixed-race Demihuman<br>(Half cat-girl and human)",
+                "rules-title": "Creation Guidelines",
+                "rule-1": "Without permission, strictly prohibit using this character's artwork for any form of AI image generation model training or inference;",
+                "rule-2": "Without permission, strictly prohibit using any content of this character for any form of profit-making activities (including physical and virtual goods);",
+                "rule-3": "Prohibit using this character's image to create works with the following content: R-18G (guro), abuse, damage, BBC, NTR and overly aggressive excrement-related descriptions.",
+                "image0-title": "[Sakurada Yukino] Original Design",
+                "image1-title": "[Sakurada Yukino] Cat Ear Uniform Design",
+                "image2-title": "[Sakurada Yukino] Spring Outfit Design",
+                "image3-title": "[Sakurada Yukino] Autumn Outfit Design",
+                "image3-title": "[Sakurada Yukino] Autumn Outfit Design"
+            }
+        };
+        
+        // 语言切换功能
+        function switchLanguage(lang) {
+            // 更新按钮状态
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-lang="${lang}"]`).classList.add('active');
+            
+            // 更新页面内容
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    element.innerHTML = translations[lang][key];
+                }
+            });
+            
+            // 更新图片标题属性
+            document.getElementById('serafuku-cat').setAttribute('data-title', translations[lang]['image1-title']);
+            document.getElementById('spring-fold').setAttribute('data-title', translations[lang]['image2-title']);
+        }
+        
+        // 为语言切换按钮添加点击事件
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                switchLanguage(lang);
+            });
+        });
+        
+        // 为每个图片容器添加点击事件
+        imageContainers.forEach(container => {
+            container.addEventListener('click', function() {
+                const img = this.querySelector('img');
+                const imageId = this.getAttribute('id');
+                const currentLang = document.querySelector('.lang-btn.active').getAttribute('data-lang');
+                
+                // 根据当前语言和图片ID获取正确的标题
+                let titleKey = '';
+                if (imageId === 'normal') {
+                    titleKey = 'image0-title';
+                } else if (imageId === 'serafuku-cat') {
+                    titleKey = 'image1-title';
+                } else if (imageId === 'spring-fold') {
+                    titleKey = 'image2-title';
+                } else if (imageId === 'autumn-cat') {
+                    titleKey = 'image3-title';
+                }
+                
+                const title = translations[currentLang][titleKey] || this.getAttribute('data-title');
+                
+                // 设置查看器中的图片和标题
+                viewerImage.src = img.src;
+                viewerTitle.textContent = title;
+                
+                // 显示查看器
+                imageViewer.classList.add('active');
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+            });
+        });
+        
+        // 关闭查看器
+        function closeViewer() {
+            imageViewer.classList.remove('active');
+            document.body.style.overflow = ''; // 恢复滚动
+        }
+        
+        // 点击关闭按钮关闭查看器
+        closeButton.addEventListener('click', closeViewer);
+        
+        // 点击查看器背景关闭查看器
+        imageViewer.addEventListener('click', function(e) {
+            if (e.target === imageViewer) {
+                closeViewer();
+            }
+        });
+        
+        // 按ESC键关闭查看器
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && imageViewer.classList.contains('active')) {
+                closeViewer();
+            }
+        });
+        
+        // 快速跳转功能 - 根据URL中的hashtag滚动到对应图片
+        function scrollToImageByHash() {
+            // 获取URL中的hash部分（不包含#号）
+            const hash = window.location.hash.substring(1);
+            
+            if (hash) {
+                // 查找对应的图片容器
+                const targetElement = document.getElementById(hash);
+                
+                if (targetElement) {
+                    // 确保页面已加载完成
+                    window.addEventListener('load', function() {
+                        // 延迟一点时间确保所有样式已应用
+                        setTimeout(function() {
+                            // 平滑滚动到目标元素
+                            targetElement.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center' // 将元素滚动到视口中心
+                            });
+                            
+                            // 添加高亮效果
+                            targetElement.classList.add('highlighted');
+                            
+                            // 3秒后移除高亮效果
+                            setTimeout(function() {
+                                targetElement.classList.remove('highlighted');
+                            }, 3000);
+                        }, 100);
+                    });
+                }
+            }
+        }
+        
+        // 页面加载时执行快速跳转
+        scrollToImageByHash();
+        
+        // 监听hash变化（当用户修改URL中的hash时）
+        window.addEventListener('hashchange', scrollToImageByHash);
+        
+        // 响应式侧边栏处理
+        function handleResponsive() {
+            const sidebar = document.querySelector('.sidebar');
+            const content = document.querySelector('.content');
+            
+            if (window.innerWidth <= 768) {
+                sidebar.style.position = 'relative';
+                sidebar.style.width = '90%';
+                sidebar.style.height = 'auto';
+                sidebar.style.overflow = 'visible';
+                sidebar.style.top = 'auto';
+                sidebar.style.left = 'auto';
+                sidebar.style.transform = 'none';
+                sidebar.style.margin = '20px auto';
+                content.style.marginLeft = '0';
+                content.style.width = '100%';
+                content.style.padding = '20px';
+            } else {
+                sidebar.style.position = 'fixed';
+                sidebar.style.width = '22%';
+                sidebar.style.height = 'auto';
+                sidebar.style.overflow = 'hidden';
+                sidebar.style.top = '50%';
+                sidebar.style.left = '11%';
+                sidebar.style.transform = 'translateY(-50%)';
+                sidebar.style.margin = '0';
+                content.style.marginLeft = '0';
+                content.style.width = '100%';
+                content.style.padding = '20px';
+                content.style.paddingLeft = '20px';
+            }
+        }
+        
+        // 初始化响应式处理
+        handleResponsive();
+        
+        // 窗口大小改变时重新处理响应式
+        window.addEventListener('resize', handleResponsive);
+    </script>
+</body>
+</html>
